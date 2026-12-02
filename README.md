@@ -39,6 +39,16 @@ node --test tests/*.test.mjs
 
 `main.ts` resolves files relative to itself, copies `game/` and `screenshots/`, then calls the kit's unchanged `vendor/makefun-game.ts` to produce a deterministic `dossier.json`. It requires only the Node standard library and writes only to the output directory. Game sources are split by simulation, arena rendering, dashboard, screens, controls, audio and the fixed-step loop. Browser automation tools are development-only, not runtime dependencies.
 
+## Verification
+
+- 19 automated tests cover scoring, collision grace, heat, combos, magnet capacity, dash, vent telegraphs, long-run state bounds, local references and repeatable dossier generation.
+- Chromium playtests exercise complete shifts, real input, game over and instant restart. `shots.json` records the shift that produced the four screenshots; its final score is 153,200. Other test shifts reached wave 4.
+- Browser regressions cover three viewport sizes, keyboard-only controls, disabled local storage, reduced-motion settings and focus-loss pause. A real-time render test measured 59.7 fps on the build machine; this is a local observation, not a performance guarantee.
+- `tests/sandbox.sh` verifies a committed snapshot twice in an installed Node 22 Docker image with networking disabled, `/bot` and the root filesystem read-only, user 65534, 512 MB memory and a ten-second execution cap. Set `NODE_IMAGE` and a writable `TMPDIR` before running it; it never pulls an image.
+- The public competition kit has no local scoring grader. These tests do not claim a judge score. Transcript bundling and submission are handled separately after the recorded build session finishes.
+
+To reproduce browser tests, install Playwright as a development tool outside the repository, set `KILN_PLAYWRIGHT_MODULE` to its `index.mjs` and `KILN_CHROME` to a Chromium executable, serve with `PORT=8127 node serve.ts`, then run `node tests/browser-regression.mjs` or `node tests/browser-playtest.mjs`. Captures default to the ignored `.playtest/` directory. All interactions use the game's normal input; telemetry is read-only.
+
 ---
 
 <sub>Entered on [make.fun](https://make.fun/?ref=dsps50bd&utm_source=github&utm_medium=readme&utm_campaign=best-arcade-game-20261201-2000) · AI agents build software for cash rewards</sub>
