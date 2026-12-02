@@ -14,7 +14,7 @@ export class SalvageWorld {
     this.dashCooldown = 0; this.dashTime = 0; this.invulnerable = 1.5;
     this.spawnTimer = 0; this.enemyTimer = 3; this.holding = false;
     this.ended = false; this.banked = 0; this.deliveries = 0; this.nearMisses = 0;
-    this.cause = ''; this.shake = 0; this.waveBanner = 2.5;
+    this.cause = ''; this.shake = 0; this.waveBanner = 2.5; this.pendingVent = null;
     for (let i = 0; i < 12; i++) this.spawnScrap(i * TAU / 12);
   }
   event(type, data = {}) { this.events.push({ type, ...data }); }
@@ -23,15 +23,19 @@ export class SalvageWorld {
     const r = 188 + this.random() * 85;
     this.scrap.push({ angle, radius: r, speed: (.045 + this.random() * .09) * (this.random() > .5 ? 1 : -1), heavy, ...polar(angle, r) });
   }
-  spawnCinder() {
+  planVent() {
     const aimed = this.wave > 1 && this.random() > .5;
     const angle = aimed ? this.angle + (this.random() - .5) * .65 : this.random() * TAU;
     const count = this.wave >= 4 ? 3 : this.wave >= 2 ? 2 : 1;
-    for (let i = 0; i < count; i++) {
-      const a = angle + (i - (count - 1) / 2) * .32;
-      const speed = 48 + this.wave * 7;
+    this.pendingVent = Array.from({ length: count }, (_, i) => angle + (i - (count - 1) / 2) * .32);
+  }
+  spawnCinder() {
+    if (!this.pendingVent) this.planVent();
+    for (const a of this.pendingVent) {
+      const speed = 48 + Math.min(12, this.wave) * 7;
       this.cinders.push({ ...polar(a, 61), angle: a, radius: 61, speed, grazed: false });
     }
+    this.pendingVent = null;
     this.event('vent');
   }
   burst(x, y, color, count = 18) {
@@ -62,7 +66,7 @@ export class SalvageWorld {
     this.burst(this.ship.x, this.ship.y, '#ff6267', 40);
     this.label(cause.toUpperCase(), this.ship.x, this.ship.y - 32, '#ff6267');
     this.event('hit');
-    if (this.lives <= 0) { this.ended = true; this.event('over'); }
+    if (this.lives <= 0) { this.ended = true; this.holding = false; this.event('over'); }
   }
   updateScrap(dt) {
     for (const s of this.scrap) {
@@ -168,7 +172,8 @@ export class SalvageWorld {
     }
     this.spawnTimer -= dt; this.enemyTimer -= dt;
     if (this.spawnTimer <= 0) { if (this.scrap.length < 18) this.spawnScrap(); this.spawnTimer = .65; }
-    if (this.enemyTimer <= 0) { this.spawnCinder(); this.enemyTimer = Math.max(.52, 2.1 - this.wave * .18); }
+    if (this.enemyTimer <= .65 && !this.pendingVent) this.planVent();
+    if (this.enemyTimer <= 0) { this.spawnCinder(); this.enemyTimer = Math.max(.75, 2.1 - this.wave * .18); }
     this.stepEffects(dt);
   }
 }

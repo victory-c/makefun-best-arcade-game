@@ -73,5 +73,6 @@ Object.defineProperty(window, '__kiln', { value: () => ({
   cinders: world.cinders.map(e => ({ x: e.x, y: e.y, angle: e.angle, radius: e.radius })),
   scrap: world.scrap.map(s => ({ x: s.x, y: s.y, heavy: s.heavy })),
   ship: { ...world.ship }, dashCooldown: world.dashCooldown, best, frames,
+  pendingVent: world.pendingVent ? [...world.pendingVent] : null, cause: world.cause,
 }), writable: false });
 requestAnimationFrame(renderFrame);

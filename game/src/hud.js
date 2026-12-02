@@ -34,7 +34,7 @@ export function drawRiskDashboard(ctx, w) {
   text(ctx, String(w.cargo.length).padStart(2, '0'), x + 18, 218, 63, C.paper, 800);
   text(ctx, '/ 05', x + 107, 217, 25, C.muted, 500);
   const full = w.cargo.length === 5;
-  mono(ctx, full ? 'FULL LOAD — RELEASE NOW' : w.holding ? 'MAGNET ACTIVE / COLLECTING' : 'HOLD TO ATTRACT SCRAP', x + 18, 248, 11, full ? C.gold : C.mint);
+  mono(ctx, w.ended ? 'SHIFT CLOSED / PRESS ENTER' : full ? 'FULL LOAD — RELEASE NOW' : w.holding ? 'MAGNET ACTIVE / COLLECTING' : 'HOLD TO ATTRACT SCRAP', x + 18, 248, 11, full ? C.gold : C.mint);
   for (let i = 0; i < 5; i++) {
     ctx.fillStyle = i < w.cargo.length ? (w.cargo[i].heavy ? C.orange : C.mint) : '#2b4148';
     ctx.fillRect(x + 18 + i * 53, 264, 46, 6);

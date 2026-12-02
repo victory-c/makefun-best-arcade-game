@@ -7,8 +7,17 @@ export function drawFurnaceArena(ctx, w, reducedMotion = false) {
   if (w.shake && !reducedMotion) ctx.translate(Math.sin(w.time * 111) * w.shake * .5, Math.cos(w.time * 97) * w.shake * .5);
   // Concentric instrument plate: the furnace is the arena's single visual anchor.
   glow(ctx, CX, CY, 300, '#ffad5909');
-  circle(ctx, CX, CY, 316, C.line); circle(ctx, CX, CY, 305, '#52666a', 1);
-  circle(ctx, CX, CY, 294, '#263b42');
+  circle(ctx, CX, CY, 316, '#3c565e', 2); circle(ctx, CX, CY, 305, '#78938e', 2);
+  circle(ctx, CX, CY, 294, '#324a52');
+  // Split retaining clamps give this machine its own silhouette, even at thumbnail scale.
+  for (let i = 0; i < 4; i++) {
+    const a = i * TAU / 4 + Math.PI / 4;
+    ctx.strokeStyle = '#314b52'; ctx.lineWidth = 11;
+    ctx.beginPath(); ctx.arc(CX, CY, 320, a - .19, a + .19); ctx.stroke();
+    ctx.strokeStyle = '#b89765'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(CX, CY, 322, a - .13, a + .13); ctx.stroke();
+    const bolt = polar(a, 322); diamond(ctx, bolt.x, bolt.y, 5, C.orange, a);
+  }
   for (let i = 0; i < 120; i++) {
     const a = i * TAU / 120;
     const p = polar(a, i % 5 === 0 ? 296 : 301), q = polar(a, 307);
@@ -28,6 +37,15 @@ export function drawFurnaceArena(ctx, w, reducedMotion = false) {
     glow(ctx, s.x, s.y, 20, s.heavy ? '#ffad5922' : '#77efc817');
     diamond(ctx, s.x, s.y, s.heavy ? 10 : 7, s.heavy ? C.orange : C.mint, s.angle * .5);
     if (s.heavy) diamond(ctx, s.x, s.y, 4, C.ink, s.angle * .5);
+  }
+  // Telegraph the exact next exhaust lanes before firing; aim is locked at warning time.
+  if (w.pendingVent) {
+    for (const a of w.pendingVent) {
+      const p = polar(a, 91), q = polar(a, 293);
+      ctx.setLineDash([5, 9]); line(ctx, p.x, p.y, q.x, q.y, '#ff62673a'); ctx.setLineDash([]);
+      const v = polar(a, 95);
+      diamond(ctx, v.x, v.y, 7 + (1 - w.enemyTimer / .65) * 4, C.red, a, false);
+    }
   }
   // Hot exhaust keeps its direction visible with a tail and a bright leading edge.
   for (const e of w.cinders) {
