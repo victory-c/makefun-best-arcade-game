@@ -31,13 +31,13 @@ await page.clock.runFor(2000); assert.equal((await snapshot()).time, frozen);
 await page.keyboard.press('p'); await page.clock.runFor(200);
 assert.ok((await snapshot()).time > frozen);
 await page.keyboard.press('m'); await page.keyboard.press('m');
-let holding = false, savedCover = false, savedAction = false, peak = 0, shifts = 1;
+let holding = false, savedCover = false, savedAction = false, peak = 0, shifts = 1, coverQuality = -1;
 const milestones = [];
 for (let tick = 0; tick < 1600; tick++) {
   const s = await snapshot(); peak = Math.max(peak, s.score);
   if (s.mode === 'over') {
     milestones.push({ type: 'over', score: s.score, wave: s.wave, time: s.time });
-    await shot('04-shift-closed.jpg');
+    await page.clock.runFor(1400); await shot('04-shift-closed.jpg');
     if (s.wave >= 3 && savedCover && savedAction) break;
     await page.keyboard.press('Enter'); await page.clock.runFor(100); holding = false; shifts++;
     continue;
@@ -54,15 +54,16 @@ for (let tick = 0; tick < 1600; tick++) {
   const close = s.cinders.some(e => Math.hypot(e.x - s.ship.x, e.y - s.ship.y) < 70);
   if (close && s.dashCooldown <= 0) await page.keyboard.press('Space');
   if (target) await page.mouse.move(target.x, target.y);
-  if (s.cargo >= 5 || s.heat > 65 || (s.combo > 1 && s.cargo >= 3)) {
+  if (s.cargo >= 5 || s.heat > 65) {
     if (holding) { await page.mouse.up(); holding = false; }
     await page.clock.runFor(350);
   } else if (!holding) { await page.mouse.down(); holding = true; }
   await page.clock.runFor(100);
   const after = await snapshot();
-  if (after.wave >= 2 && after.cargo >= 4 && after.score > 2000 && !savedCover) {
-    await shot('01-orbit-salvage.jpg'); savedCover = true;
-    milestones.push({ type: 'cover', score: after.score, wave: after.wave, cargo: after.cargo, time: after.time });
+  const quality = after.cargo * 10 + after.combo * 2 + after.wave * 3 + after.lives * 2 + Math.min(8, after.cinders.length);
+  if (after.mode === 'play' && after.wave >= 2 && after.cargo >= 3 && after.combo >= 3 && after.cinders.length >= 4 && quality > coverQuality) {
+    await shot('01-orbit-salvage.jpg'); savedCover = true; coverQuality = quality;
+    milestones.push({ type: 'cover', score: after.score, wave: after.wave, cargo: after.cargo, combo: after.combo, time: after.time });
   }
   if (after.wave >= 3 && after.cinders.length >= 6 && !savedAction) {
     await shot('03-hot-shift.jpg'); savedAction = true;

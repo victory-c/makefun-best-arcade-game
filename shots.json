@@ -1,0 +1,74 @@
+{
+  "errors": [],
+  "external": [],
+  "peak": 153200,
+  "shifts": 1,
+  "milestones": [
+    {
+      "type": "progress",
+      "score": 0,
+      "wave": 1,
+      "time": 0.9916666666666656
+    },
+    {
+      "type": "cover",
+      "score": 80000,
+      "wave": 2,
+      "cargo": 3,
+      "combo": 5,
+      "time": 24.2083333333326
+    },
+    {
+      "type": "cover",
+      "score": 80000,
+      "wave": 2,
+      "cargo": 4,
+      "combo": 5,
+      "time": 24.941666666665892
+    },
+    {
+      "type": "cover",
+      "score": 80000,
+      "wave": 2,
+      "cargo": 5,
+      "combo": 5,
+      "time": 25.116666666665882
+    },
+    {
+      "type": "cover",
+      "score": 94500,
+      "wave": 2,
+      "cargo": 5,
+      "combo": 6,
+      "time": 28.766666666665675
+    },
+    {
+      "type": "progress",
+      "score": 109675,
+      "wave": 2,
+      "time": 31.741666666665505
+    },
+    {
+      "type": "action",
+      "score": 138550,
+      "wave": 3,
+      "time": 44.1916666666648
+    },
+    {
+      "type": "over",
+      "score": 153200,
+      "wave": 3,
+      "time": 47.32499999999796
+    }
+  ],
+  "end": {
+    "mode": "over",
+    "score": 153200,
+    "wave": 3
+  },
+  "restart": {
+    "score": 0,
+    "lives": 3,
+    "best": 153200
+  }
+}
